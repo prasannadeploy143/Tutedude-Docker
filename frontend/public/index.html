@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Assignment Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 50px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { padding: 8px; width: 250px; }
+        button { padding: 8px 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Docker Assignment Form</h2>
+    <form id="userForm">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+        </div>
+        <button type="submit">Submit to Flask Backend</button>
+    </form>
+    <h3 id="responseMessage" style="color: green;"></h3>
+
+    <script>
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+
+            try {
+                // Inside the container network, frontend code running on user browser 
+                // needs to point to the host/IP of the AWS server or localhost if mapped.
+                // Using window.location.hostname dynamically grabs your AWS public IP/localhost.
+                const response = await fetch(`http://${window.location.hostname}:5000/api/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email })
+                });
+                const data = await response.json();
+                document.getElementById('responseMessage').innerText = data.message;
+            } catch (error) {
+                document.getElementById('responseMessage').innerText = "Error connecting to backend.";
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>
